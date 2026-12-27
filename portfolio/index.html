@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Div1kik — веб-разработчик: сайты, веб-приложения, мобильные приложения</title>
+  <meta name="description" content="Разрабатываю сайты и лендинги, веб-приложения, Telegram-ботов, мобильные приложения на Flutter и браузерные игры. Быстро, под ключ, с демонстрацией до оплаты." />
+  <meta property="og:title" content="Div1kik — веб-разработчик" />
+  <meta property="og:description" content="Сайты, лендинги, веб-приложения, Telegram-боты, мобильные приложения на Flutter, браузерные игры." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e14'/%3E%3Cpath d='M22 18l-10 14 10 14M42 18l10 14-10 14M36 14l-8 36' stroke='%235eead4' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --bg-soft: #0f141d;
+      --card: #121a26;
+      --card-hover: #16202f;
+      --border: #1f2b3d;
+      --text: #e7ecf3;
+      --muted: #93a1b5;
+      --accent: #5eead4;
+      --accent-dim: rgba(94, 234, 212, 0.12);
+      --warm: #fbbf24;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10, 14, 20, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { font-weight: 800; font-size: 18px; letter-spacing: 0.02em; color: var(--text); }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--muted); font-size: 15px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta {
+      display: inline-block; padding: 9px 18px; border-radius: 10px;
+      background: var(--accent); color: #05201c; font-weight: 700; font-size: 14px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .nav-cta:hover { text-decoration: none; opacity: 0.9; transform: translateY(-1px); }
+    .burger { display: none; background: none; border: 0; color: var(--text); cursor: pointer; padding: 6px; }
+    .burger svg { display: block; }
+
+    /* Hero */
+    .hero { padding: 88px 0 72px; position: relative; }
+    .hero::before {
+      content: ''; position: absolute; inset: -120px 0 auto 0; height: 520px;
+      background: radial-gradient(600px 320px at 15% 0%, rgba(94, 234, 212, 0.14), transparent 70%),
+                  radial-gradient(520px 300px at 95% 20%, rgba(251, 191, 36, 0.08), transparent 70%);
+      pointer-events: none;
+    }
+    .hero > .wrap { position: relative; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--accent-dim); border: 1px solid rgba(94, 234, 212, 0.3);
+      color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: 24px;
+    }
+    .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.2); }
+    h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 20px; }
+    h1 .grad { background: linear-gradient(90deg, var(--accent), #38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: clamp(16px, 2vw, 19px); color: var(--muted); max-width: 680px; margin-bottom: 34px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 48px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px; border-radius: 12px; font-weight: 700; font-size: 15px;
+      transition: transform 0.15s, opacity 0.15s, background 0.15s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #05201c; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-ghost { border: 1px solid var(--border); color: var(--text); background: rgba(255, 255, 255, 0.02); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 760px; }
+    .stat { padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); }
+    .stat b { display: block; font-size: 26px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .stat span { font-size: 13px; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    .sec-head { margin-bottom: 40px; }
+    .sec-tag { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+    .sec-sub { color: var(--muted); margin-top: 12px; max-width: 620px; font-size: 16px; }
+
+    /* Services */
+    .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .service {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 26px 24px; transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    }
+    .service:hover { border-color: rgba(94, 234, 212, 0.45); transform: translateY(-3px); background: var(--card-hover); }
+    .service .ico {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: var(--accent-dim); color: var(--accent); margin-bottom: 18px;
+    }
+    .service h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .service p { font-size: 14.5px; color: var(--muted); }
+    .service ul { margin-top: 12px; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .service li { margin-bottom: 4px; }
+
+    /* Projects */
+    .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .project {
+      display: flex; flex-direction: column;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; transition: border-color 0.2s, transform 0.2s;
+    }
+    .project:hover { border-color: rgba(94, 234, 212, 0.45); transform: translateY(-3px); }
+    .thumb {
+      height: 150px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 30px; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.92);
+      position: relative; overflow: hidden;
+    }
+    .thumb::after {
+      content: ''; position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px; opacity: 0.5;
+    }
+    .t-groom { background: linear-gradient(135deg, #f472b6, #fb923c); }
+    .t-rocklab { background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+    .t-restore { background: linear-gradient(135deg, #b45309, #eab308); }
+    .t-transreader { background: linear-gradient(135deg, #10b981, #0d9488); }
+    .t-rockarea { background: linear-gradient(135deg, #475569, #7c3aed); }
+    .t-hardbeat { background: linear-gradient(135deg, #ef4444, #f97316); }
+    .project-body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
+    .project h3 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+    .project p { font-size: 14.5px; color: var(--muted); margin-bottom: 16px; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tag {
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: #b7c3d4;
+    }
+    .project-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14.5px; font-weight: 600; }
+
+    /* About */
+    .about { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: start; }
+    .about p { color: var(--muted); margin-bottom: 16px; font-size: 16px; }
+    .about ul { list-style: none; display: grid; gap: 10px; margin-top: 20px; }
+    .about li { display: flex; gap: 10px; align-items: flex-start; color: var(--text); font-size: 15px; }
+    .about li::before { content: '✓'; color: var(--accent); font-weight: 800; }
+    .skills-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; }
+    .skills-card h3 { font-size: 16px; margin-bottom: 18px; }
+    .skill-group { margin-bottom: 18px; }
+    .skill-group:last-child { margin-bottom: 0; }
+    .skill-group b { display: block; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 8px; background: var(--accent-dim); color: var(--accent); }
+
+    /* Process */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
+    .step { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 22px; position: relative; }
+    .step::before {
+      counter-increment: step; content: counter(step, decimal-leading-zero);
+      font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: 0.1em;
+      display: block; margin-bottom: 14px;
+    }
+    .step h3 { font-size: 17px; margin-bottom: 8px; }
+    .step p { font-size: 14px; color: var(--muted); }
+
+    /* Contacts */
+    .contact-box {
+      background: linear-gradient(135deg, rgba(94, 234, 212, 0.1), rgba(56, 189, 248, 0.06));
+      border: 1px solid rgba(94, 234, 212, 0.3); border-radius: 22px;
+      padding: 46px 40px; text-align: center;
+    }
+    .contact-box h2 { margin-bottom: 12px; }
+    .contact-box p { color: var(--muted); max-width: 560px; margin: 0 auto 28px; }
+    .contact-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+    .contact-list { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; margin-top: 30px; font-size: 15px; }
+    .contact-list a { color: var(--text); display: inline-flex; align-items: center; gap: 8px; }
+    .contact-list a:hover { color: var(--accent); }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 13.5px; }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .service, .project, .btn, .nav-cta { transition: none; }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .services { grid-template-columns: repeat(2, 1fr); }
+      .about { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0;
+        background: var(--bg-soft); border-bottom: 1px solid var(--border); padding: 8px 24px 16px; }
+      .nav-links.open { display: flex; }
+      .nav-links li a { display: block; padding: 12px 0; font-size: 16px; }
+      .nav-cta { display: none; }
+      .burger { display: block; }
+      .hero { padding: 56px 0 48px; }
+      section { padding: 56px 0; }
+      .services, .projects { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .contact-box { padding: 34px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="#top">div1kik<span>.</span>dev</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#services">Услуги</a></li>
+        <li><a href="#projects">Работы</a></li>
+        <li><a href="#about">О себе</a></li>
+        <li><a href="#process">Как работаю</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+      </ul>
+      <a class="nav-cta" href="#contacts">Обсудить проект</a>
+      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <div class="badge"><i></i> Открыт к новым проектам</div>
+        <h1>Создаю <span class="grad">сайты, веб-приложения</span><br />и мобильные приложения</h1>
+        <p class="lead">
+          Лендинги, корпоративные сайты, веб-приложения, Telegram-боты, мобильные приложения на Flutter
+          и браузерные игры. Беру задачу под ключ — от идеи и прототипа до запуска. Результат показываю
+          на тестовой странице до оплаты.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#contacts">Обсудить проект →</a>
+          <a class="btn btn-ghost" href="#projects">Смотреть работы</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>6+</b><span>реализованных проектов</span></div>
+          <div class="stat"><b>2–3 дня</b><span>типовая вёрстка лендинга</span></div>
+          <div class="stat"><b>10+</b><span>технологий в работе</span></div>
+          <div class="stat"><b>1 день</b><span>средний ответ на задачу</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="services">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-tag">Услуги</div>
+          <h2>Что я делаю</h2>
+          <p class="sec-sub">От одностраничного лендинга до полноценного приложения с личным кабинетом и админкой.</p>
+        </div>
+        <div class="services">
+          <article class="service reveal">
+            <div class="ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
+            </div>
+            <h3>Лендинги и сайты</h3>
+            <p>Одностраничники и сайты-визитки с современным дизайном и адаптивом под все устройства.</p>
+            <ul>
+              <li>индивидуальный дизайн, без шаблонов</li>
+              <li>формы заявок в Telegram и на почту</li>
+              <li>Яндекс Метрика и цели, базовое SEO</li>
+              <li>быстрая загрузка (PageSpeed 90+)</li>
+            </ul>
+          </article>
+          <article class="service reveal">
+            <div class="ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
+            </div>
+            <h3>Веб-приложения</h3>
+            <p>Каталоги с фильтрами, калькуляторы, личные кабинеты, панели администратора и дашборды.</p>
+            <ul>
+              <li>React, TypeScript, Vite, Tailwind</li>
+              <li>backend на Node.js или Python</li>
+              <li>авторизация, роли, база данных</li>
+              <li>выгрузка в Excel/CSV, отчёты</li>
+            </ul>
+          </article>
+          <article class="service reveal">
+            <div class="ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+            </div>
+            <h3>Интерактивные элементы</h3>
+            <p>Сложные эффекты, которые «оживляют» сайт и выделяют его среди конкурентов.</p>
+            <ul>
+              <li>видео, привязанное к скроллу</li>
+              <li>скролл-анимации и параллакс</li>
+              <li>калькуляторы и конфигураторы</li>
+              <li>интеграция в Tilda, WordPress, готовый сайт</li>
+            </ul>
+          </article>
+          <article class="service reveal">
+            <div class="ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Telegram-боты и мини-приложения</h3>
+            <p>Боты для заявок, уведомлений, магазинов и администрирования, а также Telegram Mini Apps.</p>
+            <ul>
+              <li>сценарии любой сложности</li>
+              <li>приём оплат и уведомления</li>
+              <li>интеграция с сайтом и таблицами</li>
+              <li>рассылки и админ-панель</li>
+            </ul>
+          </article>
+          <article class="service reveal">
+            <div class="ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
+            </div>
+            <h3>Мобильные приложения</h3>
+            <p>Android-приложения на Flutter: от MVP до публикации в RuStore и Google Play.</p>
+            <ul>
+              <li>Flutter (Dart), Android и Windows</li>
+              <li>офлайн-режим и синхронизация</li>
+              <li>камера, OCR, файлы, уведомления</li>
+              <li>сборка APK/AAB и настройка CI</li>
+            </ul>
+          </article>
+          <article class="service reveal">
+            <div class="ico">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4V8z"/></svg>
+            </div>
+            <h3>Браузерные игры</h3>
+            <p>2D-игры на Phaser и Canvas, которые работают в браузере на ПК и мобильных.</p>
+            <ul>
+              <li>Phaser 3, TypeScript, Vite</li>
+              <li>процедурная графика и звук</li>
+              <li>адаптив под мобильные экраны</li>
+              <li>публикация на GitHub Pages и площадках</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-tag">Портфолио</div>
+          <h2>Избранные работы</h2>
+          <p class="sec-sub">Проекты, которые можно открыть прямо сейчас или посмотреть в исходниках на GitHub.</p>
+        </div>
+        <div class="projects">
+          <article class="project reveal">
+            <div class="thumb t-groom">🐾 Лапки и бантики</div>
+            <div class="project-body">
+              <h3>«Груминг-салон „Лапки и бантики“»</h3>
+              <p>Браузерная 2D-игра: клиенты приходят в салон, стрижка и уход за питомцами, заказы и прокачка. Вся графика процедурная (SVG), звук — Web Audio API, адаптив под ПК и мобильные.</p>
+              <div class="tags"><span class="tag">Phaser 3</span><span class="tag">TypeScript</span><span class="tag">Vite</span><span class="tag">Игра</span></div>
+              <div class="project-links">
+                <a href="https://div1kik.github.io/GroomingSalonNew/" target="_blank" rel="noopener">Играть →</a>
+                <a href="https://github.com/Div1kik/GroomingSalonNew" target="_blank" rel="noopener">Исходники</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="thumb t-rocklab">⛏ Rock Lab</div>
+            <div class="project-body">
+              <h3>Rock Lab</h3>
+              <p>Мобильная игра-симулятор лаборатории горных пород и грунтов: вскрытие керна, испытания на прессе, сборка собственной лаборатории. Опубликована в RuStore.</p>
+              <div class="tags"><span class="tag">Мобильная игра</span><span class="tag">RuStore</span><span class="tag">Симулятор</span></div>
+              <div class="project-links">
+                <a href="https://www.rustore.ru/catalog/app/com.easydopamine.rocklab" target="_blank" rel="noopener">RuStore →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="thumb t-restore">🏺 Артефакты Времени</div>
+            <div class="project-body">
+              <h3>«Артефакты Времени»</h3>
+              <p>Браузерная игра-реставратор: очищайте находки от вековой грязи и возвращайте им первоначальный вид. Работает прямо в браузере, без установки.</p>
+              <div class="tags"><span class="tag">JavaScript</span><span class="tag">Canvas</span><span class="tag">Игра в браузере</span></div>
+              <div class="project-links">
+                <a href="https://div1kik.github.io/easydopamine-restoration/" target="_blank" rel="noopener">Играть →</a>
+                <a href="https://github.com/Div1kik/easydopamine-restoration" target="_blank" rel="noopener">Исходники</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="thumb t-transreader">📖 TransReader</div>
+            <div class="project-body">
+              <h3>TransReader</h3>
+              <p>Мобильная читалка-переводчик на Flutter: онлайн- и офлайн-перевод, словарь, заметки, поддержка форматов FB2, EPUB, TXT, CBR и RAR. Сборка APK настроена в CI.</p>
+              <div class="tags"><span class="tag">Flutter</span><span class="tag">Dart</span><span class="tag">Android</span><span class="tag">Перевод</span></div>
+              <div class="project-links">
+                <a href="https://github.com/Div1kik/Transreader" target="_blank" rel="noopener">GitHub →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="thumb t-rockarea">🧪 RockArea</div>
+            <div class="project-body">
+              <h3>RockArea</h3>
+              <p>Приложение для геотехнической лаборатории: OCR-распознавание показаний приборов по фото, серийная съёмка, сводные таблицы и экспорт в CSV (Windows-1251), синхронизация с локальным сервером. Android и Windows.</p>
+              <div class="tags"><span class="tag">Flutter</span><span class="tag">OCR</span><span class="tag">Android</span><span class="tag">Windows</span></div>
+              <div class="project-links">
+                <a href="https://github.com/Div1kik/rockarea-v2" target="_blank" rel="noopener">GitHub →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="thumb t-hardbeat">💪 HardBeat</div>
+            <div class="project-body">
+              <h3>HardBeat</h3>
+              <p>Веб-приложение для тренировок и питания: библиотека упражнений с техникой выполнения, готовые схемы занятий, дневник приёмов пищи. Интерфейс на чистом JavaScript, адаптив под мобильные устройства.</p>
+              <div class="tags"><span class="tag">Веб-приложение</span><span class="tag">JavaScript</span><span class="tag">CSS</span><span class="tag">Фитнес</span></div>
+              <div class="project-links">
+                <a href="https://github.com/Div1kik/Hardbeat1" target="_blank" rel="noopener">GitHub →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="about">
+          <div class="reveal">
+            <div class="sec-tag">О себе</div>
+            <h2>Разработчик, который доводит дело до работающего результата</h2>
+            <p style="margin-top:18px">
+              Меня зовут Div1kik. Разрабатываю сайты, веб-приложения и мобильные приложения:
+              от небольших лендингов до игр и приложений, опубликованных в RuStore.
+            </p>
+            <p>
+              Люблю задачи, где нужно быстро собрать рабочий прототип и показать его заказчику,
+              а не месяцами обсуждать концепции. Поэтому сначала — демо, потом — доработка
+              до идеала.
+            </p>
+            <ul>
+              <li>Отвечаю на сообщения в течение дня</li>
+              <li>Показываю результат на тестовой странице до оплаты</li>
+              <li>Пишу понятный код и передаю исходники</li>
+              <li>Даю правки и помогаю с запуском после сдачи</li>
+            </ul>
+          </div>
+          <div class="skills-card reveal">
+            <h3>Стек и инструменты</h3>
+            <div class="skill-group">
+              <b>Frontend</b>
+              <div class="chips"><span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">JavaScript</span><span class="chip">TypeScript</span><span class="chip">React</span><span class="chip">Vite</span><span class="chip">Tailwind</span></div>
+            </div>
+            <div class="skill-group">
+              <b>Backend и боты</b>
+              <div class="chips"><span class="chip">Node.js</span><span class="chip">Python</span><span class="chip">Telegram Bot API</span><span class="chip">SQLite</span><span class="chip">PostgreSQL</span></div>
+            </div>
+            <div class="skill-group">
+              <b>Мобильные и игры</b>
+              <div class="chips"><span class="chip">Flutter</span><span class="chip">Dart</span><span class="chip">Phaser 3</span><span class="chip">Canvas</span></div>
+            </div>
+            <div class="skill-group">
+              <b>Платформы</b>
+              <div class="chips"><span class="chip">Tilda</span><span class="chip">WordPress</span><span class="chip">GitHub Pages</span><span class="chip">Git</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-tag">Как работаю</div>
+          <h2>Четыре шага до результата</h2>
+        </div>
+        <div class="steps">
+          <div class="step reveal">
+            <h3>Обсуждение</h3>
+            <p>Уточняю задачу, сроки и бюджет. Если есть ТЗ или референсы — беру их за основу.</p>
+          </div>
+          <div class="step reveal">
+            <h3>Прототип</h3>
+            <p>Собираю первую рабочую версию и показываю на тестовой странице, чтобы вы могли «пощупать» результат.</p>
+          </div>
+          <div class="step reveal">
+            <h3>Доработка</h3>
+            <p>Вносим правки по вашим замечаниям, тестирую на разных устройствах и браузерах.</p>
+          </div>
+          <div class="step reveal">
+            <h3>Сдача</h3>
+            <p>Публикую на вашем хостинге или в домене, передаю исходники и помогаю с запуском.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts">
+      <div class="wrap">
+        <div class="contact-box reveal">
+          <h2>Есть задача? Давайте обсудим</h2>
+          <p>Напишите пару слов о проекте — сроке, задаче и бюджете. Отвечу в течение дня и предложу, как сделать быстрее и проще.</p>
+          <div class="contact-actions">
+            <a class="btn btn-primary" href="mailto:Easydopamine.dev@yandex.ru?subject=Заявка%20с%20сайта-портфолио">Написать на почту</a>
+            <a class="btn btn-ghost" href="https://github.com/Div1kik" target="_blank" rel="noopener">Профиль GitHub</a>
+          </div>
+          <div class="contact-list">
+            <a href="mailto:Easydopamine.dev@yandex.ru">✉ Easydopamine.dev@yandex.ru</a>
+            <a href="https://github.com/Div1kik" target="_blank" rel="noopener">GitHub: Div1kik</a>
+            <!-- Добавьте сюда ссылки на Telegram и профиль FL.ru -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Div1kik — веб-разработчик</span>
+      <span>Сайты · веб-приложения · мобильные приложения · игры</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var burger = document.getElementById('burger');
+      var links = document.getElementById('navLinks');
+      burger.addEventListener('click', function () {
+        var open = links.classList.toggle('open');
+        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      links.addEventListener('click', function (e) {
+        if (e.target.tagName === 'A') {
+          links.classList.remove('open');
+          burger.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      var items = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        items.forEach(function (el) { io.observe(el); });
+      } else {
+        items.forEach(function (el) { el.classList.add('visible'); });
+      }
+    })();
+  </script>
+</body>
+</html>
