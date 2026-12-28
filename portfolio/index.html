@@ -12,6 +12,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Открытие по ссылке с якорем (#projects): стартуем сверху и плавно прокручиваемся
+    // к разделу из основного скрипта внизу страницы.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.__savedHash = location.hash;
+    if (window.__savedHash) history.replaceState(null, '', location.pathname + location.search);
+  </script>
   <style>
     :root {
       --bg: #0a0e14;
@@ -30,12 +37,17 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 520px at 85% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
+        radial-gradient(700px 420px at -10% 30%, rgba(94, 234, 212, 0.05), transparent 60%),
+        var(--bg);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
+    section[id], main[id] { scroll-margin-top: 76px; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
@@ -46,13 +58,20 @@
       background: rgba(10, 14, 20, 0.82);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.25s ease, background 0.25s ease;
     }
+    header.scrolled { background: rgba(10, 14, 20, 0.94); box-shadow: 0 12px 34px -18px rgba(0, 0, 0, 0.8); }
     .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
     .logo { font-weight: 800; font-size: 18px; letter-spacing: 0.02em; color: var(--text); }
     .logo span { color: var(--accent); }
     .nav-links { display: flex; gap: 28px; list-style: none; }
-    .nav-links a { color: var(--muted); font-size: 15px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a { color: var(--muted); font-size: 15px; font-weight: 500; transition: color 0.2s; position: relative; }
     .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-links a.active { color: var(--accent); }
+    .nav-links a.active::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px;
+      border-radius: 2px; background: var(--accent);
+    }
     .nav-cta {
       display: inline-block; padding: 9px 18px; border-radius: 10px;
       background: var(--accent); color: #05201c; font-weight: 700; font-size: 14px;
@@ -71,15 +90,52 @@
       pointer-events: none;
     }
     .hero > .wrap { position: relative; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 44px; align-items: center; }
+    .hero-visual { position: relative; min-height: 300px; display: flex; align-items: center; justify-content: center; }
+    .code-card {
+      width: 100%; max-width: 420px;
+      background: linear-gradient(180deg, #121b29, #0d141f);
+      border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(94, 234, 212, 0.06) inset;
+      overflow: hidden; transform: rotate(1.2deg);
+    }
+    .code-bar { display: flex; align-items: center; gap: 7px; padding: 14px 18px; border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.02); }
+    .code-bar span { width: 10px; height: 10px; border-radius: 50%; background: #2b3850; }
+    .code-bar span:nth-child(1) { background: #f87171; }
+    .code-bar span:nth-child(2) { background: #fbbf24; }
+    .code-bar span:nth-child(3) { background: #34d399; }
+    .code-bar em { margin-left: 10px; font-style: normal; font-size: 12.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .code-card pre { padding: 20px 22px 24px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.75; color: #c7d2e3; }
+    .code-card code { font-family: inherit; }
+    .c-key { color: #c084fc; }
+    .c-prop { color: #7dd3fc; }
+    .c-str { color: #a7f3d0; }
+    .c-fn { color: #fbbf24; }
+    .float-chip {
+      position: absolute; display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--text);
+      background: rgba(18, 26, 38, 0.92); border: 1px solid rgba(94, 234, 212, 0.3);
+      box-shadow: 0 16px 34px -16px rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px);
+      animation: floaty 5s ease-in-out infinite;
+    }
+    .chip-1 { top: -16px; left: -10px; }
+    .chip-2 { bottom: 18px; right: -10px; color: var(--accent); animation-delay: -2.5s; }
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0.45); }
+      70% { box-shadow: 0 0 0 9px rgba(94, 234, 212, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0); }
+    }
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 6px 14px; border-radius: 999px;
       background: var(--accent-dim); border: 1px solid rgba(94, 234, 212, 0.3);
       color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: 24px;
     }
-    .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.2); }
-    h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 20px; }
+    .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.2); animation: pulse 2.4s ease-out infinite; }
+    h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 20px; }
     h1 .grad { background: linear-gradient(90deg, var(--accent), #38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    h1 .nowrap { white-space: nowrap; }
     .lead { font-size: clamp(16px, 2vw, 19px); color: var(--muted); max-width: 680px; margin-bottom: 34px; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 48px; }
     .btn {
@@ -110,7 +166,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 26px 24px; transition: border-color 0.2s, transform 0.2s, background 0.2s;
     }
-    .service:hover { border-color: rgba(94, 234, 212, 0.45); transform: translateY(-3px); background: var(--card-hover); }
+    .service:hover { border-color: rgba(94, 234, 212, 0.45); transform: translateY(-4px); background: var(--card-hover); box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.85); }
     .service .ico {
       width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
       background: var(--accent-dim); color: var(--accent); margin-bottom: 18px;
@@ -127,17 +183,33 @@
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; transition: border-color 0.2s, transform 0.2s;
     }
-    .project:hover { border-color: rgba(94, 234, 212, 0.45); transform: translateY(-3px); }
+    .project:hover { border-color: rgba(94, 234, 212, 0.45); transform: translateY(-4px); box-shadow: 0 24px 50px -26px rgba(0, 0, 0, 0.9); }
     .thumb {
-      height: 150px; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 30px; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.92);
+      height: 164px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      font-weight: 800; font-size: 22px; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.96);
       position: relative; overflow: hidden;
+    }
+    .thumb::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(240px 140px at 20% 0%, rgba(255, 255, 255, 0.22), transparent 70%),
+        linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.28));
     }
     .thumb::after {
       content: ''; position: absolute; inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-      background-size: 18px 18px; opacity: 0.5;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 18px 18px; opacity: 0.45;
     }
+    .thumb .t-ico {
+      position: relative; z-index: 1;
+      width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center;
+      font-size: 30px; background: rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 24px -10px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      transition: transform 0.25s ease;
+    }
+    .project:hover .thumb .t-ico { transform: scale(1.08) rotate(-4deg); }
+    .thumb .t-name { position: relative; z-index: 1; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
     .t-groom { background: linear-gradient(135deg, #f472b6, #fb923c); }
     .t-rocklab { background: linear-gradient(135deg, #0ea5e9, #6366f1); }
     .t-restore { background: linear-gradient(135deg, #b45309, #eab308); }
@@ -184,6 +256,7 @@
       background: linear-gradient(135deg, rgba(94, 234, 212, 0.1), rgba(56, 189, 248, 0.06));
       border: 1px solid rgba(94, 234, 212, 0.3); border-radius: 22px;
       padding: 46px 40px; text-align: center;
+      box-shadow: 0 40px 90px -50px rgba(94, 234, 212, 0.45);
     }
     .contact-box h2 { margin-bottom: 12px; }
     .contact-box p { color: var(--muted); max-width: 560px; margin: 0 auto 28px; }
@@ -195,6 +268,18 @@
     footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 13.5px; }
     .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 
+    /* Кнопка «наверх» */
+    .to-top {
+      position: fixed; right: 22px; bottom: 22px; z-index: 60;
+      width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(94, 234, 212, 0.35);
+      background: rgba(18, 26, 38, 0.92); color: var(--accent); font-size: 18px; cursor: pointer;
+      display: grid; place-items: center; backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s ease;
+    }
+    .to-top.show { opacity: 1; pointer-events: auto; transform: none; }
+    .to-top:hover { background: var(--card-hover); }
+
     /* Reveal animation */
     .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
     .reveal.visible { opacity: 1; transform: none; }
@@ -202,10 +287,13 @@
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
       .service, .project, .btn, .nav-cta { transition: none; }
+      .float-chip, .badge i { animation: none; }
     }
 
     /* Responsive */
     @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 0; }
+      .hero-visual { display: none; }
       .services { grid-template-columns: repeat(2, 1fr); }
       .about { grid-template-columns: 1fr; }
       .steps { grid-template-columns: repeat(2, 1fr); }
@@ -247,16 +335,34 @@
   <main id="top">
     <div class="hero">
       <div class="wrap">
-        <div class="badge"><i></i> Открыт к новым проектам</div>
-        <h1>Создаю <span class="grad">сайты, веб-приложения</span><br />и мобильные приложения</h1>
-        <p class="lead">
-          Лендинги, корпоративные сайты, веб-приложения, Telegram-боты, мобильные приложения на Flutter
-          и браузерные игры. Беру задачу под ключ — от идеи и прототипа до запуска. Результат показываю
-          на тестовой странице до оплаты.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#contacts">Обсудить проект →</a>
-          <a class="btn btn-ghost" href="#projects">Смотреть работы</a>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="badge"><i></i> Открыт к новым проектам</div>
+            <h1>Создаю <span class="grad">сайты</span>,<br /><span class="grad nowrap">веб-приложения</span><br />и мобильные приложения</h1>
+            <p class="lead">
+              Лендинги, корпоративные сайты, веб-приложения, Telegram-боты, мобильные приложения на Flutter
+              и браузерные игры. Беру задачу под ключ — от идеи и прототипа до запуска. Результат показываю
+              на тестовой странице до оплаты.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#contacts">Обсудить проект →</a>
+              <a class="btn btn-ghost" href="#projects">Смотреть работы</a>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="code-card">
+              <div class="code-bar"><span></span><span></span><span></span><em>project.js</em></div>
+              <pre><code><span class="c-key">const</span> project = {
+  <span class="c-prop">задача</span>: <span class="c-str">'сайт / приложение'</span>,
+  <span class="c-prop">срок</span>: <span class="c-str">'от 1 дня'</span>,
+  <span class="c-prop">стек</span>: [<span class="c-str">'React'</span>, <span class="c-str">'Flutter'</span>, <span class="c-str">'Python'</span>],
+  <span class="c-prop">подход</span>: <span class="c-str">'демо до оплаты'</span>,
+  <span class="c-prop">статус</span>: <span class="c-fn">ready</span>()
+};</code></pre>
+            </div>
+            <div class="float-chip chip-1">⚡ Быстрый старт</div>
+            <div class="float-chip chip-2">✓ Демо до оплаты</div>
+          </div>
         </div>
         <div class="stats">
           <div class="stat"><b>6+</b><span>реализованных проектов</span></div>
@@ -366,7 +472,7 @@
         </div>
         <div class="projects">
           <article class="project reveal">
-            <div class="thumb t-groom">🐾 Лапки и бантики</div>
+            <div class="thumb t-groom"><span class="t-ico">🐾</span><span class="t-name">Лапки и бантики</span></div>
             <div class="project-body">
               <h3>«Груминг-салон „Лапки и бантики“»</h3>
               <p>Браузерная 2D-игра: клиенты приходят в салон, стрижка и уход за питомцами, заказы и прокачка. Вся графика процедурная (SVG), звук — Web Audio API, адаптив под ПК и мобильные.</p>
@@ -380,7 +486,7 @@
           </article>
 
           <article class="project reveal">
-            <div class="thumb t-rocklab">⛏ Rock Lab</div>
+            <div class="thumb t-rocklab"><span class="t-ico">⛏</span><span class="t-name">Rock Lab</span></div>
             <div class="project-body">
               <h3>Rock Lab</h3>
               <p>Мобильная игра-симулятор лаборатории горных пород и грунтов: вскрытие керна, испытания на прессе, сборка собственной лаборатории. Опубликована в RuStore.</p>
@@ -393,7 +499,7 @@
           </article>
 
           <article class="project reveal">
-            <div class="thumb t-restore">🏺 Артефакты Времени</div>
+            <div class="thumb t-restore"><span class="t-ico">🏺</span><span class="t-name">Артефакты Времени</span></div>
             <div class="project-body">
               <h3>«Артефакты Времени»</h3>
               <p>Браузерная игра-реставратор: очищайте находки от вековой грязи и возвращайте им первоначальный вид. Работает прямо в браузере, без установки.</p>
@@ -406,7 +512,7 @@
           </article>
 
           <article class="project reveal">
-            <div class="thumb t-transreader">📖 TransReader</div>
+            <div class="thumb t-transreader"><span class="t-ico">📖</span><span class="t-name">TransReader</span></div>
             <div class="project-body">
               <h3>TransReader</h3>
               <p>Мобильная читалка-переводчик на Flutter: чтение книг в форматах FB2, EPUB, TXT, а также архивов CBR и RAR, онлайн- и офлайн-перевод текста, встроенный словарь и заметки к страницам. Настроена автоматическая сборка APK через CI. Приложение сейчас в активной разработке.</p>
@@ -418,7 +524,7 @@
           </article>
 
           <article class="project reveal">
-            <div class="thumb t-rockarea">🧪 RockArea</div>
+            <div class="thumb t-rockarea"><span class="t-ico">🧪</span><span class="t-name">RockArea</span></div>
             <div class="project-body">
               <h3>RockArea</h3>
               <p>Приложение для геотехнической лаборатории на Flutter (Android и Windows): распознавание показаний приборов по фото (OCR) и серийная съёмка со встроенной камерой, ведение партий и сводных таблиц, переименование и объединение партий, экспорт в CSV для Windows-1251, синхронизация с локальным сервером, кэширование и офлайн-работа. Приложение сейчас в активной разработке.</p>
@@ -430,7 +536,7 @@
           </article>
 
           <article class="project reveal">
-            <div class="thumb t-hardbeat">💪 HardBeat</div>
+            <div class="thumb t-hardbeat"><span class="t-ico">💪</span><span class="t-name">HardBeat</span></div>
             <div class="project-body">
               <h3>HardBeat</h3>
               <p>Веб-приложение для тренировок и питания: библиотека упражнений с техникой выполнения, готовые схемы занятий, дневник приёмов пищи. Интерфейс на чистом JavaScript, адаптив под мобильные устройства.</p>
@@ -544,8 +650,53 @@
     </div>
   </footer>
 
+  <button class="to-top" id="toTop" aria-label="Наверх" title="Наверх">↑</button>
+
   <script>
     (function () {
+      var header = document.querySelector('header');
+      var toTop = document.getElementById('toTop');
+
+      function onScroll() {
+        var y = window.pageYOffset || document.documentElement.scrollTop;
+        header.classList.toggle('scrolled', y > 8);
+        toTop.classList.toggle('show', y > 600);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+      toTop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Плавная прокрутка к разделу, если страница открыта по ссылке с якорем
+      var savedHash = window.__savedHash;
+      if (savedHash && savedHash.length > 1) {
+        var target = document.getElementById(savedHash.slice(1));
+        if (target) {
+          window.scrollTo(0, 0);
+          setTimeout(function () {
+            var top = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 76;
+            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+            if (history.replaceState) history.replaceState(null, '', savedHash);
+          }, 450);
+        }
+      }
+
+      // Подсветка активного пункта меню
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+      var sections = navLinks.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+      if ('IntersectionObserver' in window && sections.length) {
+        var navIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach(function (a) {
+              a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+            });
+          });
+        }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+        sections.forEach(function (s) { navIO.observe(s); });
+      }
+
       var burger = document.getElementById('burger');
       var links = document.getElementById('navLinks');
       burger.addEventListener('click', function () {
